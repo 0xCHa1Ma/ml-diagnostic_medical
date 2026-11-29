@@ -321,8 +321,15 @@ def grouped_contributions(contrib: pd.Series, groups: dict) -> pd.Series:
 # ---------------------------------------------------------------------------
 # Export pour le dashboard (formulaire de prédiction)
 # ---------------------------------------------------------------------------
-def export_parameters(model: DiscriminantClassifier, out_dir: str | Path, prefix: str = "lda") -> list[Path]:
-    """Écrit les paramètres nécessaires pour prédire un nouveau cas sans refaire l'apprentissage."""
+def export_parameters(model, out_dir: str | Path, prefix: str = "lda") -> list[Path]:
+    """Écrit les paramètres nécessaires pour prédire un nouveau cas sans refaire l'apprentissage.
+
+    `model` est un DiscriminantClassifier, ou un SensitivityTarget qui l'enveloppe : dans ce cas le
+    seuil de décision appris est exporté aussi (règle du dashboard : « malin » si score ≥ seuil).
+    """
+    threshold = 0.0
+    if isinstance(model, SensitivityTarget):
+        threshold, model = model.threshold_, model.estimator_
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     par = pd.DataFrame({
@@ -331,7 +338,8 @@ def export_parameters(model: DiscriminantClassifier, out_dir: str | Path, prefix
         "a": model.a_, "w": model.w_,
     })
     resume = pd.Series({"prior_B": model.priors_[0], "prior_M": model.priors_[1], "D": model.D_,
-                        "conditionnement": model.condition_number_, "shrinkage": model.shrinkage}, name="valeur")
+                        "conditionnement": model.condition_number_, "shrinkage": model.shrinkage,
+                        "seuil": threshold}, name="valeur")
     files = [out / f"{prefix}_parametres.csv", out / f"{prefix}_covariance_poolee.csv", out / f"{prefix}_resume.csv"]
     par.to_csv(files[0])
     model.sigma_w_.to_csv(files[1])
