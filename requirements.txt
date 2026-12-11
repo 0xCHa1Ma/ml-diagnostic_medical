@@ -1,9 +1,18 @@
+# Calcul et données
 numpy>=1.26
 pandas>=2.2
 scipy>=1.11
 scikit-learn>=1.4
+
+# Figures des notebooks
 matplotlib>=3.8
 seaborn>=0.13
 adjustText>=1.0
+
+# Notebooks
 jupyter
 nbconvert
+
+# Dashboard
+streamlit>=1.50          # paramètre width="stretch"
+plotly>=5.20
